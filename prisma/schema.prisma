@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Issue {
+  id                   String             @id @default(cuid())
+  title                String
+  description          String
+  category             String
+  severityScore        Int                @default(50)
+  urgencyTier          String             @default("Moderate")
+  status               String             @default("Reported")
+  latitude             Float
+  longitude            Float
+  address              String
+  neighborhood         String             @default("Downtown Eco-District")
+  beforeImageUrl       String
+  afterImageUrl        String?
+  reporterName         String             @default("Anonymous Citizen")
+  assignedTeam         String?
+  corroborations       Int                @default(1)
+  verificationVotes    Int                @default(0)
+  ecoImpactSummary     String
+  co2RiskKg            Float              @default(12.5)
+  safetyPrecautions    String
+  actionPlan           String
+  aiConfidence         Int                @default(88)
+  aiSource             String             @default("local-heuristic")
+  resolutionConfidence Int?
+  resolutionSummary    String?
+  slaDeadline          DateTime?
+  resolvedAt           DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  updates              ResolutionUpdate[]
+  pledges              VolunteerPledge[]
+  comments             Comment[]
+
+  @@index([status])
+  @@index([category])
+  @@index([urgencyTier])
+}
+
+model ResolutionUpdate {
+  id        String   @id @default(cuid())
+  issueId   String
+  status    String
+  note      String
+  actorName String
+  actorRole String   @default("System AI")
+  imageUrl  String?
+  createdAt DateTime @default(now())
+
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@index([issueId])
+}
+
+model VolunteerPledge {
+  id            String   @id @default(cuid())
+  issueId       String
+  volunteerName String
+  squadName     String   @default("Civic Eco-Squad")
+  hoursPledged  Float    @default(2)
+  pointsEarned  Int      @default(100)
+  role          String   @default("Cleanup Volunteer")
+  createdAt     DateTime @default(now())
+
+  issue         Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@index([issueId])
+  @@index([volunteerName])
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  issueId    String
+  authorName String
+  authorRole String   @default("Citizen")
+  content    String
+  createdAt  DateTime @default(now())
+
+  issue      Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@index([issueId])
+}

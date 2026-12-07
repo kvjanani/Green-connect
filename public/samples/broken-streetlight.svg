@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  
+    <rect x="0" y="360" width="800" height="140" fill="#334155"/>
+    <rect x="385" y="130" width="16" height="240" fill="#94a3b8"/>
+    <rect x="320" y="110" width="110" height="18" rx="4" fill="#1e3a8a" transform="rotate(-18 375 119)"/>
+    <rect x="401" y="150" width="75" height="10" fill="#cbd5e1"/>
+    <rect x="455" y="160" width="32" height="12" rx="4" fill="#ef4444"/>
+    <circle cx="471" cy="175" r="7" fill="#ef4444" opacity="0.85"/>
+    
+  <rect x="24" y="22" width="230" height="36" rx="18" fill="#0284c7" opacity="0.92"/>
+  <text x="139" y="45" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">MODERATE • CLEAN GRID</text>
+  <rect x="24" y="438" width="752" height="40" rx="10" fill="#0f172a" opacity="0.72"/>
+  <text x="42" y="463" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f8fafc">Sunset Corridor — Offline Solar LED Pole Array</text>
+</svg>

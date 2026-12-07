@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  
+    <rect x="0" y="300" width="800" height="200" fill="#15803d"/>
+    <path d="M120 500 L310 300 L490 300 L680 500 Z" fill="#64748b"/>
+    <rect x="190" y="270" width="380" height="36" rx="12" fill="#78350f" transform="rotate(8 380 288)"/>
+    <circle cx="540" cy="275" r="58" fill="#166534"/>
+    <circle cx="595" cy="295" r="48" fill="#15803d"/>
+    <circle cx="490" cy="290" r="42" fill="#22c55e" opacity="0.85"/>
+    
+  <rect x="24" y="22" width="230" height="36" rx="18" fill="#d97706" opacity="0.92"/>
+  <text x="139" y="45" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">HIGH • OBSTRUCTION</text>
+  <rect x="24" y="438" width="752" height="40" rx="10" fill="#0f172a" opacity="0.72"/>
+  <text x="42" y="463" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f8fafc">Oakridge Trail — Storm-Downed Canopy Blocking Greenway</text>
+</svg>

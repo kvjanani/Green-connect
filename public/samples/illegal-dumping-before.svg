@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  
+    <rect x="0" y="310" width="800" height="190" fill="#475569"/>
+    <path d="M0 320 L800 320" stroke="#94a3b8" stroke-width="4" stroke-dasharray="18 12"/>
+    <rect x="40" y="120" width="720" height="190" fill="#334155" opacity="0.25"/>
+    <polygon points="180,340 250,210 340,240 420,185 510,235 610,270 650,340" fill="#78350f"/>
+    <rect x="220" y="260" width="120" height="70" rx="8" fill="#1e293b" transform="rotate(-8 280 295)"/>
+    <rect x="350" y="230" width="140" height="80" rx="6" fill="#d97706" transform="rotate(6 420 270)"/>
+    <circle cx="290" cy="315" r="28" fill="#0f172a"/>
+    <circle cx="510" cy="310" r="32" fill="#334155"/>
+    <rect x="440" y="275" width="90" height="45" rx="10" fill="#ef4444" opacity="0.85"/>
+    <circle cx="575" cy="295" r="22" fill="#64748b"/>
+    
+  <rect x="24" y="22" width="230" height="36" rx="18" fill="#dc2626" opacity="0.92"/>
+  <text x="139" y="45" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">BEFORE • DETECTED</text>
+  <rect x="24" y="438" width="752" height="40" rx="10" fill="#0f172a" opacity="0.72"/>
+  <text x="42" y="463" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#f8fafc">Riverwalk Sector 2 — Unauthorized Bulk Waste Pile</text>
+</svg>
