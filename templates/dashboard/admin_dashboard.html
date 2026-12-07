@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Administrator Dashboard — GreenConnect{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Administrator Command Center</h1>
+      <p class="text-muted mb-0">System-wide analytics, smart routing, staff oversight, and AI governance.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'api:reports_export_csv' %}" class="btn btn-outline-success btn-sm rounded-pill">
+        <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+      </a>
+      <a href="/admin/" class="btn btn-outline-secondary btn-sm rounded-pill">Django Admin</a>
+    </div>
+  </div>
+
+  <!-- Admin Sub-Navigation -->
+  <ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item"><a class="nav-link active bg-success" href="{% url 'dashboard:admin' %}">Overview</a></li>
+    <li class="nav-item"><a class="nav-link border" href="{% url 'dashboard:admin_users' %}">Users &amp; Staff</a></li>
+    <li class="nav-item"><a class="nav-link border" href="{% url 'dashboard:admin_departments' %}">Departments</a></li>
+    <li class="nav-item"><a class="nav-link border" href="{% url 'dashboard:admin_categories' %}">Categories</a></li>
+    <li class="nav-item"><a class="nav-link border" href="{% url 'dashboard:admin_routing_rules' %}">Routing Rules</a></li>
+    <li class="nav-item"><a class="nav-link border" href="{% url 'dashboard:admin_analytics' %}">Analytics &amp; Moderation</a></li>
+  </ul>
+
+  <!-- KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card gc-card p-3">
+        <div class="small text-muted">Total Reports</div>
+        <div class="display-6 fw-bold text-success">{{ total_reports }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card gc-card p-3">
+        <div class="small text-muted">Open Reports</div>
+        <div class="display-6 fw-bold text-primary">{{ open_reports }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card gc-card p-3">
+        <div class="small text-muted">Resolved &amp; Closed</div>
+        <div class="display-6 fw-bold text-success">{{ resolved_reports }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card gc-card p-3">
+        <div class="small text-muted">Urgent Open</div>
+        <div class="display-6 fw-bold text-danger">{{ urgent_reports }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card gc-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Reports by Category</h2>
+        <canvas id="categoryChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card gc-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Reports by Status</h2>
+        <canvas id="statusChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <div class="card gc-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Avg Resolution Time (Hours)</h2>
+        <canvas id="resolutionChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card gc-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Staff Workload (Open Reports)</h2>
+        <canvas id="staffChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card gc-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Community Support Votes</h2>
+        <canvas id="supportChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Map & Recent Activity -->
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card gc-card p-4">
+        <h2 class="h6 fw-bold mb-3">Interactive Incident Map</h2>
+        <div id="adminMap" class="gc-map-box"></div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card gc-card p-4 h-100">
+        <h2 class="h6 fw-bold mb-3">Recent System Activity</h2>
+        {% for act in recent_activity %}
+          <div class="border-bottom pb-2 mb-2 small">
+            <a href="{% url 'reports:staff_detail' act.report.tracking_id %}" class="fw-semibold text-decoration-none">
+              {{ act.report.short_tracking_code }} &rarr; {{ act.get_to_status_label }}
+            </a>
+            <div class="text-muted">{{ act.note|truncatechars:75 }}</div>
+            <div class="text-muted" style="font-size: 0.74rem;">{{ act.changed_by.get_display_name|default:"System" }} &bull; {{ act.created_at|timesince }} ago</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  (function () {
+    const data = {{ chart_payload_json|safe }};
+    const palette = ["#15803d", "#0284c7", "#f59e0b", "#16a34a", "#6366f1", "#ec4899", "#0d9488", "#dc2626", "#4b5563", "#84cc16"];
+
+    new Chart(document.getElementById("categoryChart"), {
+      type: "bar",
+      data: { labels: data.category_labels, datasets: [{ label: "Reports", data: data.category_counts, backgroundColor: "#15803d", borderRadius: 6 }] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    new Chart(document.getElementById("statusChart"), {
+      type: "doughnut",
+      data: { labels: data.status_labels, datasets: [{ data: data.status_counts, backgroundColor: palette }] }
+    });
+
+    new Chart(document.getElementById("resolutionChart"), {
+      type: "bar",
+      data: { labels: data.resolution_labels, datasets: [{ label: "Hours", data: data.resolution_hours, backgroundColor: "#0284c7", borderRadius: 6 }] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    new Chart(document.getElementById("staffChart"), {
+      type: "bar",
+      data: { labels: data.staff_labels, datasets: [{ label: "Open Assigned", data: data.staff_counts, backgroundColor: "#f59e0b", borderRadius: 6 }] },
+      options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+    });
+
+    new Chart(document.getElementById("supportChart"), {
+      type: "bar",
+      data: { labels: data.support_labels, datasets: [{ label: "Upvotes", data: data.support_counts, backgroundColor: "#22c55e", borderRadius: 6 }] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    window.GreenConnectMaps.renderReportMarkers("adminMap", {{ map_items_json|safe }});
+  })();
+</script>
+{% endblock %}

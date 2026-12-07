@@ -1,0 +1,1 @@
+"""GreenConnect Django applications package."""

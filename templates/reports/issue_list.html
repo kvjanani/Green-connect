@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Explore Environmental Issues — GreenConnect{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Public Issue Explorer</h1>
+      <p class="text-muted mb-0">{{ total_count }} public report{{ total_count|pluralize }} across your community</p>
+    </div>
+    <div class="d-flex gap-2">
+      <div class="btn-group" role="group" aria-label="View toggle">
+        <button type="button" class="btn btn-outline-success active" id="btnListView"><i class="bi bi-grid-3x3-gap me-1"></i>List</button>
+        <button type="button" class="btn btn-outline-success" id="btnMapView"><i class="bi bi-map me-1"></i>Map</button>
+      </div>
+      <a href="{% url 'reports:create' %}" class="btn btn-gc-primary rounded-pill px-3">
+        <i class="bi bi-plus-lg me-1"></i>Report Issue
+      </a>
+    </div>
+  </div>
+
+  <!-- Search & Filters -->
+  <form method="get" class="card gc-card p-3 p-md-4 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label for="filterQ" class="form-label small fw-semibold">Search</label>
+        <input id="filterQ" type="text" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Keyword, address, or ID">
+      </div>
+      <div class="col-md-2">
+        <label for="filterCat" class="form-label small fw-semibold">Category</label>
+        <select id="filterCat" name="category" class="form-select">
+          <option value="">All Categories</option>
+          {% for c in categories %}
+            <option value="{{ c.slug }}" {% if request.GET.category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label for="filterStatus" class="form-label small fw-semibold">Status</label>
+        <select id="filterStatus" name="status" class="form-select">
+          <option value="">All Statuses</option>
+          {% for val, label in status_choices %}
+            <option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label for="filterPriority" class="form-label small fw-semibold">Priority</label>
+        <select id="filterPriority" name="priority" class="form-select">
+          <option value="">All Priorities</option>
+          {% for val, label in priority_choices %}
+            <option value="{{ val }}" {% if request.GET.priority == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label for="filterLocation" class="form-label small fw-semibold">Location / Area</label>
+        <input id="filterLocation" type="text" name="location" value="{{ request.GET.location }}" class="form-control" placeholder="Neighborhood or street">
+      </div>
+      <div class="col-md-2">
+        <label for="filterDateFrom" class="form-label small fw-semibold">From Date</label>
+        <input id="filterDateFrom" type="date" name="date_from" value="{{ request.GET.date_from }}" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <label for="filterDateTo" class="form-label small fw-semibold">To Date</label>
+        <input id="filterDateTo" type="date" name="date_to" value="{{ request.GET.date_to }}" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <label for="filterSort" class="form-label small fw-semibold">Sort By</label>
+        <select id="filterSort" name="sort" class="form-select">
+          <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest</option>
+          <option value="priority" {% if current_sort == 'priority' %}selected{% endif %}>Highest Priority</option>
+          <option value="supported" {% if current_sort == 'supported' %}selected{% endif %}>Most Supported</option>
+        </select>
+      </div>
+      <div class="col-md-6 d-flex gap-2 justify-content-md-end">
+        <button type="submit" class="btn btn-gc-primary px-4"><i class="bi bi-funnel me-1"></i>Apply Filters</button>
+        <a href="{% url 'reports:list' %}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <!-- Interactive Map View -->
+  <div id="mapSection" class="card gc-card p-3 mb-4 {% if view_mode != 'map' %}d-none{% endif %}">
+    <div id="explorerMap" class="gc-map-box gc-map-tall"></div>
+  </div>
+
+  <!-- List View -->
+  <div id="listSection" class="{% if view_mode == 'map' %}d-none{% endif %}">
+    <div class="row g-4">
+      {% for report in reports %}
+        <div class="col-md-6 col-lg-4">
+          {% include "partials/report_card.html" with report=report %}
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="card gc-card p-5 text-center">
+            <i class="bi bi-search fs-1 text-muted mb-2"></i>
+            <h2 class="h5">No matching environmental issues found</h2>
+            <p class="text-muted mb-0">Try broadening your search filters or explore all active community reports.</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {% include "partials/pagination.html" with page_obj=page_obj query_string=query_string %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const items = {{ map_items_json|safe }};
+    const listSection = document.getElementById("listSection");
+    const mapSection = document.getElementById("mapSection");
+    const btnList = document.getElementById("btnListView");
+    const btnMap = document.getElementById("btnMapView");
+    let mapInstance = null;
+
+    function openMap() {
+      listSection.classList.add("d-none");
+      mapSection.classList.remove("d-none");
+      btnMap.classList.add("active");
+      btnList.classList.remove("active");
+      if (!mapInstance) {
+        mapInstance = window.GreenConnectMaps.renderReportMarkers("explorerMap", items);
+      } else {
+        setTimeout(() => mapInstance.invalidateSize(), 150);
+      }
+    }
+
+    function openList() {
+      mapSection.classList.add("d-none");
+      listSection.classList.remove("d-none");
+      btnList.classList.add("active");
+      btnMap.classList.remove("active");
+    }
+
+    btnMap.addEventListener("click", openMap);
+    btnList.addEventListener("click", openList);
+    if ("{{ view_mode }}" === "map") openMap();
+  })();
+</script>
+{% endblock %}

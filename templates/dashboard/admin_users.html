@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Manage Users &amp; Staff — GreenConnect Admin{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Users &amp; Authority Staff Management</h1>
+    <a href="{% url 'dashboard:admin' %}" class="btn btn-outline-success btn-sm rounded-pill">Back to Admin Overview</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card gc-card overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Active</th>
+                <th>Save</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+                <tr>
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_user">
+                    <input type="hidden" name="user_id" value="{{ u.pk }}">
+                    <td>
+                      <div class="fw-semibold">{{ u.username }}</div>
+                      <small class="text-muted">{{ u.email }}</small>
+                    </td>
+                    <td>
+                      <select name="role" class="form-select form-select-sm">
+                        {% for val, label in role_choices %}
+                          <option value="{{ val }}" {% if u.role == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                      </select>
+                    </td>
+                    <td>
+                      <select name="department_id" class="form-select form-select-sm">
+                        <option value="">None</option>
+                        {% for d in departments %}
+                          <option value="{{ d.pk }}" {% if u.profile.department_id == d.pk %}selected{% endif %}>{{ d.name }}</option>
+                        {% endfor %}
+                      </select>
+                    </td>
+                    <td>
+                      <input type="checkbox" name="is_active" class="form-check-input" {% if u.is_active %}checked{% endif %}>
+                    </td>
+                    <td>
+                      <button type="submit" class="btn btn-sm btn-outline-success rounded-pill">Save</button>
+                    </td>
+                  </form>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card gc-card p-4">
+        <h2 class="h5 fw-bold mb-3">Create Staff / Admin Account</h2>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="create_user">
+          {{ create_form.as_p }}
+          <button type="submit" class="btn btn-gc-primary w-100 rounded-pill">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

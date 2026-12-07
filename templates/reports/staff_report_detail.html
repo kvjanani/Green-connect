@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Manage {{ report.short_tracking_code }} — Staff Portal{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <span class="badge text-bg-secondary font-monospace">{{ report.short_tracking_code }}</span>
+      <span class="badge {{ report.get_status_badge_class }}">{{ report.get_status_display }}</span>
+      <span class="badge {{ report.get_priority_badge_class }}">{{ report.get_priority_display }} (Score: {{ report.priority_score }})</span>
+      <h1 class="h3 fw-bold mt-2 mb-0">{{ report.title }}</h1>
+    </div>
+    <div class="d-flex gap-2">
+      {% if report.assigned_to != user %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="claim_report">
+          <button type="submit" class="btn btn-outline-primary rounded-pill">Assign to Me</button>
+        </form>
+      {% endif %}
+      <a href="{{ report.get_absolute_url }}" class="btn btn-outline-success rounded-pill">Public View</a>
+      <a href="{% url 'reports:staff_list' %}" class="btn btn-outline-secondary rounded-pill">Back to Queue</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left column: Status & Resolution Actions -->
+    <div class="col-lg-7">
+      <div class="card gc-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-2">Citizen Report Details</h2>
+        <p class="small text-muted mb-2">
+          Category: <strong>{{ report.category.name }}</strong> &bull;
+          Department: <strong>{{ report.assigned_department.name|default:"Unassigned" }}</strong> &bull;
+          Location: <strong>{{ report.address }}</strong>
+        </p>
+        <p class="mb-0" style="white-space: pre-line;">{{ report.description }}</p>
+      </div>
+
+      <!-- Status Update & Public Progress -->
+      <div class="card gc-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3">Update Status &amp; Post Public Progress</h2>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update_status">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Report Status</label>
+            {{ status_form.status }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Public Update Headline</label>
+            {{ status_form.public_update_title }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Public Progress Message (notifies citizen)</label>
+            {{ status_form.public_update_message }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Resolution Notes</label>
+            {{ status_form.resolution_notes }}
+          </div>
+          <button type="submit" class="btn btn-gc-primary rounded-pill px-4">Save Status &amp; Update</button>
+        </form>
+      </div>
+
+      <!-- Upload Before/After Resolution Photos -->
+      <div class="card gc-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3">Upload Before / After Resolution Images</h2>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="upload_resolution_image">
+          <div class="row g-2 mb-3">
+            <div class="col-md-4">{{ image_form.image_type }}</div>
+            <div class="col-md-8">{{ image_form.image }}</div>
+          </div>
+          <div class="mb-3">{{ image_form.caption }}</div>
+          <button type="submit" class="btn btn-outline-success rounded-pill">Upload Resolution Evidence</button>
+        </form>
+
+        <div class="row g-3 mt-2">
+          {% for img in images %}
+            <div class="col-md-4">
+              <div class="border rounded p-1">
+                <span class="badge text-bg-light border mb-1">{{ img.get_image_type_display }}</span>
+                <img src="{{ img.image.url }}" class="img-fluid rounded w-100" style="height: 120px; object-fit: cover;" alt="{{ img.caption }}">
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Admin Override Panel -->
+      {% if override_form %}
+        <div class="card gc-card p-4 border-primary">
+          <h2 class="h5 fw-bold text-primary mb-3"><i class="bi bi-sliders me-1"></i>Administrator Routing &amp; AI Override</h2>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="admin_override">
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Department</label>
+                {{ override_form.assigned_department }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Staff Assignee</label>
+                {{ override_form.assigned_to }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Priority Level</label>
+                {{ override_form.priority }}
+              </div>
+              <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check mb-2">
+                  {{ override_form.override_ai_priority }}
+                  <label class="form-check-label">{{ override_form.override_ai_priority.label }}</label>
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold">Override Notes</label>
+                {{ override_form.override_notes }}
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary rounded-pill px-4">Apply Administrator Override</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right column: AI Summary, Private Internal Notes, Audit Log -->
+    <div class="col-lg-5">
+      {% if report.ai_analysis %}
+        <div class="card gc-card gc-ai-box p-4 mb-4">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="fw-bold">AI Triage Suggestion</span>
+            {% if report.ai_analysis.is_demo_mode %}
+              <span class="badge text-bg-warning">Demo AI Mode</span>
+            {% endif %}
+          </div>
+          <div class="small mb-2">
+            Category: <strong>{{ report.ai_analysis.category }}</strong> |
+            Severity: <strong>{{ report.ai_analysis.severity }}</strong> |
+            Confidence: <strong>{{ report.ai_analysis.confidence }}%</strong>
+          </div>
+          <p class="small text-muted mb-2">{{ report.ai_analysis.summary }}</p>
+          <div class="small"><strong>Action:</strong> {{ report.ai_analysis.recommended_action }}</div>
+        </div>
+      {% endif %}
+
+      <!-- Private Internal Notes -->
+      <div class="card gc-card p-4 mb-4 border-warning">
+        <h2 class="h5 fw-bold mb-1"><i class="bi bi-lock-fill text-warning me-1"></i>Private Internal Notes</h2>
+        <p class="small text-muted mb-3">Visible only to Authority Staff and Administrators.</p>
+
+        <form method="post" class="mb-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_internal_note">
+          <div class="mb-2">{{ note_form.note }}</div>
+          <button type="submit" class="btn btn-warning btn-sm rounded-pill px-3">Add Internal Note</button>
+        </form>
+
+        {% for note in internal_notes %}
+          <div class="p-2 rounded bg-warning-subtle mb-2 small">
+            <div class="fw-semibold">{{ note.author.get_display_name|default:"Staff" }} &bull; {{ note.created_at|timesince }} ago</div>
+            <div>{{ note.note }}</div>
+          </div>
+        {% empty %}
+          <div class="small text-muted">No internal notes recorded yet.</div>
+        {% endfor %}
+      </div>
+
+      <!-- Status Audit History -->
+      <div class="card gc-card p-4">
+        <h2 class="h6 fw-bold mb-3">Status Audit History</h2>
+        {% for h in status_history %}
+          <div class="border-bottom pb-2 mb-2 small">
+            <div class="fw-semibold">{{ h.get_to_status_label }}</div>
+            <div class="text-muted">{{ h.note }}</div>
+            <div style="font-size: 0.75rem;" class="text-muted">{{ h.changed_by.get_display_name|default:"System" }} &bull; {{ h.created_at|date:"M d, H:i" }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

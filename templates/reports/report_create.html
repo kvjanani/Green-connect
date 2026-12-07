@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Report an Environmental Issue — GreenConnect{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 920px;">
+  <div class="mb-4">
+    <h1 class="h2 fw-bold mb-1">Report an Environmental Issue</h1>
+    <p class="text-muted mb-0">Complete the 4 quick steps below to alert municipal teams and track resolution.</p>
+  </div>
+
+  <!-- Stepper -->
+  <div class="d-flex flex-wrap gap-2 mb-4" aria-label="Report submission steps">
+    <div class="gc-step-pill active" data-step-pill="1">1. Issue Details</div>
+    <div class="gc-step-pill" data-step-pill="2">2. Photo Evidence</div>
+    <div class="gc-step-pill" data-step-pill="3">3. Pin Location</div>
+    <div class="gc-step-pill" data-step-pill="4">4. AI Review &amp; Submit</div>
+  </div>
+
+  <form id="reportWizardForm" method="post" enctype="multipart/form-data" data-max-images="{{ max_images }}" data-max-size-mb="{{ max_size_mb }}" class="card gc-card p-4 p-md-5">
+    {% csrf_token %}
+    <input type="hidden" name="ai_payload_json" id="aiPayloadJsonInput">
+
+    {% if form.errors %}
+      <div class="alert alert-danger">
+        <strong>Please correct the errors below:</strong>
+        {{ form.errors }}
+      </div>
+    {% endif %}
+
+    <!-- Step 1: Details -->
+    <div class="wizard-step" data-step="1">
+      <h2 class="h5 fw-bold mb-3">Step 1: Issue Details</h2>
+      <div class="mb-3">
+        <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Issue Title *</label>
+        {{ form.title }}
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label for="{{ form.category.id_for_label }}" class="form-label fw-semibold">Environmental Category *</label>
+          {{ form.category }}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.observed_at.id_for_label }}" class="form-label fw-semibold">Date &amp; Time Observed *</label>
+          {{ form.observed_at }}
+        </div>
+      </div>
+      <div class="mb-3">
+        <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">Detailed Description *</label>
+        {{ form.description }}
+      </div>
+      <div class="form-check mb-2">
+        {{ form.anonymous_public }}
+        <label class="form-check-label" for="{{ form.anonymous_public.id_for_label }}">
+          Hide my name on public pages (Anonymous Public Display)
+        </label>
+      </div>
+      <div class="form-check">
+        {{ form.confirmed_accurate }}
+        <label class="form-check-label fw-medium" for="{{ form.confirmed_accurate.id_for_label }}">
+          {{ form.confirmed_accurate.label }}
+        </label>
+      </div>
+    </div>
+
+    <!-- Step 2: Evidence -->
+    <div class="wizard-step d-none" data-step="2">
+      <h2 class="h5 fw-bold mb-2">Step 2: Evidence Photos</h2>
+      <p class="small text-muted mb-3">Upload up to {{ max_images }} photos (JPG, PNG, WEBP, max {{ max_size_mb }} MB each). Mobile camera capture supported.</p>
+
+      <div id="imageDropzone" class="gc-dropzone mb-3" tabindex="0" role="button" aria-label="Upload report evidence images">
+        <i class="bi bi-cloud-arrow-up fs-1 text-success"></i>
+        <div class="fw-semibold mt-2">Drag &amp; drop photos here, or click to select / use camera</div>
+        <small class="text-muted">Clear photos help AI triage and municipal crews respond faster</small>
+        <input id="evidenceImagesInput" type="file" name="evidence_images" class="d-none" accept="image/jpeg,image/png,image/webp" capture="environment" multiple>
+      </div>
+
+      <div id="uploadProgressWrap" class="progress mb-3 d-none" style="height: 8px;">
+        <div id="uploadProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+      </div>
+
+      <div id="imagePreviewGrid" class="row g-3"></div>
+    </div>
+
+    <!-- Step 3: Location -->
+    <div class="wizard-step d-none" data-step="3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0">Step 3: Pin Location on Map</h2>
+        <button id="detectLocationBtn" type="button" class="btn btn-sm btn-outline-primary rounded-pill">
+          <i class="bi bi-crosshair me-1"></i>Use My Current Location
+        </button>
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ form.address.id_for_label }}" class="form-label fw-semibold">Street Address or Landmark *</label>
+        {{ form.address }}
+      </div>
+
+      <div id="locationPickerMap" class="gc-map-box mb-3"></div>
+      <p class="small text-muted">Click anywhere on the map or drag the marker to adjust the exact hazard coordinates.</p>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="{{ form.latitude.id_for_label }}" class="form-label small fw-semibold">Latitude</label>
+          {{ form.latitude }}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.longitude.id_for_label }}" class="form-label small fw-semibold">Longitude</label>
+          {{ form.longitude }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4: AI Review & Submission -->
+    <div class="wizard-step d-none" data-step="4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Step 4: AI Triage Review &amp; Submit</h2>
+        <button id="runAiAnalysisBtn" type="button" class="btn btn-sm btn-outline-primary rounded-pill">
+          <i class="bi bi-arrow-clockwise me-1"></i>Re-run AI Review
+        </button>
+      </div>
+
+      <div class="alert alert-info d-flex align-items-center gap-2">
+        <i class="bi bi-info-circle-fill fs-5"></i>
+        <div><strong>AI suggestion — please review before submitting.</strong> You can still submit your report even if AI review is unavailable.</div>
+      </div>
+
+      <div id="aiLoadingState" class="text-center py-4 d-none">
+        <div class="spinner-border text-success mb-2" role="status"></div>
+        <div class="small text-muted">Analyzing description and photos...</div>
+      </div>
+
+      <div id="aiErrorBanner" class="alert alert-warning d-none">
+        AI preview could not run right now. You can safely submit your report anyway—our fallback triage will route it automatically.
+      </div>
+
+      <div id="aiResultCard" class="card gc-ai-box p-4 d-none mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span id="aiModeBadge" class="badge text-bg-primary">AI Review</span>
+          <span class="small text-muted">Confidence: <strong id="aiConfidenceVal">-</strong></span>
+        </div>
+        <div class="row g-3 small mb-3">
+          <div class="col-6 col-md-3">
+            <div class="text-muted">Suggested Category</div>
+            <div class="fw-bold" id="aiCategoryVal">-</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">Severity</div>
+            <div class="fw-bold" id="aiSeverityVal">-</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">Priority</div>
+            <div class="fw-bold" id="aiPriorityVal">-</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">Department</div>
+            <div class="fw-bold" id="aiDepartmentVal">-</div>
+          </div>
+        </div>
+        <p class="small mb-2"><strong>AI Explanation:</strong> <span id="aiSummaryVal"></span></p>
+        <p class="small mb-0"><strong>Recommended Action:</strong> <span id="aiActionVal"></span></p>
+      </div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+      <button id="wizardPrevBtn" type="button" class="btn btn-outline-secondary rounded-pill px-4 d-none">
+        &larr; Back
+      </button>
+      <div class="ms-auto d-flex gap-2">
+        <button id="wizardNextBtn" type="button" class="btn btn-gc-primary rounded-pill px-4">
+          Continue &rarr;
+        </button>
+        <button id="wizardSubmitBtn" type="submit" class="btn btn-success btn-lg rounded-pill px-4 d-none">
+          <i class="bi bi-send-check me-1"></i>Submit Environmental Report
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/report_wizard.js' %}"></script>
+{% endblock %}

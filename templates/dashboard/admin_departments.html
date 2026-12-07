@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Manage Departments — GreenConnect Admin{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Municipal Departments</h1>
+    <a href="{% url 'dashboard:admin' %}" class="btn btn-outline-success btn-sm rounded-pill">Back to Admin Overview</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card gc-card overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Code</th>
+                <th>Department</th>
+                <th>SLA</th>
+                <th>Staff</th>
+                <th>Reports</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in departments %}
+                <tr>
+                  <td class="font-monospace small">{{ d.code }}</td>
+                  <td>
+                    <div class="fw-semibold">{{ d.name }}</div>
+                    <small class="text-muted">{{ d.contact_email }}</small>
+                  </td>
+                  <td>{{ d.sla_hours }}h</td>
+                  <td>{{ d.staff_count }}</td>
+                  <td>{{ d.report_count }}</td>
+                  <td>
+                    <form method="post" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="toggle">
+                      <input type="hidden" name="department_id" value="{{ d.pk }}">
+                      <button type="submit" class="btn btn-sm {% if d.is_active %}btn-success{% else %}btn-outline-secondary{% endif %} rounded-pill">
+                        {% if d.is_active %}Active{% else %}Inactive{% endif %}
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card gc-card p-4">
+        <h2 class="h5 fw-bold mb-3">Add New Department</h2>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="create">
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-gc-primary w-100 rounded-pill">Save Department</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

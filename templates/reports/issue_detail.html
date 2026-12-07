@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% block title %}{{ report.title }} — GreenConnect{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="Breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'reports:list' %}">Explore Issues</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ report.short_tracking_code }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- Main Column -->
+    <div class="col-lg-8">
+      <div class="card gc-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <span class="badge text-bg-light border me-1">
+              <i class="bi {{ report.category.icon_class }} me-1"></i>{{ report.category.name }}
+            </span>
+            <span class="badge {{ report.get_status_badge_class }} me-1">{{ report.get_status_display }}</span>
+            <span class="badge {{ report.get_priority_badge_class }}">{{ report.get_priority_display }} Priority</span>
+          </div>
+          <span class="badge text-bg-secondary font-monospace">{{ report.short_tracking_code }}</span>
+        </div>
+
+        <h1 class="h3 fw-bold mb-2">{{ report.title }}</h1>
+        <p class="small text-muted mb-3">
+          Reported by <strong>{{ report.get_public_reporter_name }}</strong>
+          &bull; Observed {{ report.observed_at|date:"M d, Y H:i" }}
+          &bull; <i class="bi bi-geo-alt-fill text-success"></i> {{ report.address }}
+        </p>
+
+        <p class="mb-4" style="white-space: pre-line;">{{ report.description }}</p>
+
+        <!-- Action bar: Support, Edit, Staff Portal -->
+        <div class="d-flex flex-wrap align-items-center gap-2 pt-3 border-top">
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'reports:toggle_support' report.tracking_id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn {% if user_supported %}btn-success{% else %}btn-outline-success{% endif %} rounded-pill">
+                <i class="bi bi-hand-thumbs-up-fill me-1"></i>
+                {% if user_supported %}Supported{% else %}Support This Issue{% endif %}
+                <span class="badge text-bg-light ms-1">{{ report.support_count }}</span>
+              </button>
+            </form>
+          {% else %}
+            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline-success rounded-pill">
+              <i class="bi bi-hand-thumbs-up me-1"></i>Log in to Support ({{ report.support_count }})
+            </a>
+          {% endif %}
+
+          {% if can_edit and not report.is_resolved_or_closed %}
+            <a href="{% url 'reports:edit' report.tracking_id %}" class="btn btn-outline-secondary rounded-pill">
+              <i class="bi bi-pencil me-1"></i>Edit Report
+            </a>
+          {% endif %}
+
+          {% if can_manage_staff %}
+            <a href="{% url 'reports:staff_detail' report.tracking_id %}" class="btn btn-gc-sky rounded-pill ms-auto">
+              <i class="bi bi-shield-check me-1"></i>Manage in Staff Portal
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Photo Evidence Gallery -->
+      <div class="card gc-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-images text-success me-2"></i>Photo Evidence</h2>
+        <div class="row g-3">
+          {% for img in evidence_images %}
+            <div class="col-md-6">
+              <div class="border rounded-3 overflow-hidden">
+                <img src="{{ img.image.url }}" class="img-fluid w-100" style="height: 240px; object-fit: cover;" alt="{{ img.caption|default:report.title }}">
+                {% if img.caption %}<div class="p-2 small text-muted">{{ img.caption }}</div>{% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <div class="col-12 text-muted small">No citizen photos attached yet.</div>
+          {% endfor %}
+        </div>
+
+        {% if can_edit or can_manage_staff %}
+          <form method="post" action="{% url 'reports:add_evidence' report.tracking_id %}" enctype="multipart/form-data" class="mt-3 pt-3 border-top">
+            {% csrf_token %}
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5">
+                <input type="file" name="image" accept="image/*" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-md-4">
+                <input type="text" name="caption" class="form-control form-control-sm" placeholder="Photo caption (optional)">
+              </div>
+              <div class="col-md-3">
+                <button type="submit" class="btn btn-sm btn-outline-success w-100">Add Evidence</button>
+              </div>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+
+      <!-- Before & After Resolution Proof -->
+      {% if before_images or after_images or report.resolution_notes %}
+        <div class="card gc-card p-4 mb-4 border-success">
+          <h2 class="h5 fw-bold text-success mb-3"><i class="bi bi-patch-check-fill me-2"></i>Resolution Proof</h2>
+          {% if report.resolution_notes %}
+            <p class="mb-3">{{ report.resolution_notes }}</p>
+          {% endif %}
+          <div class="row g-3">
+            {% for img in before_images %}
+              <div class="col-md-6">
+                <span class="badge text-bg-secondary mb-1">Before Resolution</span>
+                <img src="{{ img.image.url }}" class="img-fluid rounded-3 w-100" style="height: 220px; object-fit: cover;" alt="Before resolution">
+              </div>
+            {% endfor %}
+            {% for img in after_images %}
+              <div class="col-md-6">
+                <span class="badge text-bg-success mb-1">After Resolution</span>
+                <img src="{{ img.image.url }}" class="img-fluid rounded-3 w-100" style="height: 220px; object-fit: cover;" alt="After resolution">
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Citizen Resolution Satisfaction Feedback -->
+      {% if existing_feedback %}
+        <div class="card gc-card p-4 mb-4 bg-success-subtle">
+          <h2 class="h5 fw-bold mb-2">Citizen Resolution Rating</h2>
+          <div class="fs-5 text-warning mb-1">
+            {% for i in "12345" %}
+              {% if forloop.counter <= existing_feedback.rating %}
+                <i class="bi bi-star-fill"></i>
+              {% else %}
+                <i class="bi bi-star"></i>
+              {% endif %}
+            {% endfor %}
+            <span class="fs-6 text-body ms-2">({{ existing_feedback.rating }}/5)</span>
+          </div>
+          {% if existing_feedback.feedback_text %}
+            <p class="mb-0 small">{{ existing_feedback.feedback_text }}</p>
+          {% endif %}
+        </div>
+      {% elif can_leave_feedback %}
+        <div class="card gc-card p-4 mb-4 border-warning">
+          <h2 class="h5 fw-bold mb-2">Rate This Resolution</h2>
+          <p class="small text-muted">Your report has been marked {{ report.get_status_display }}. Let the community know how well it was resolved.</p>
+          <form method="post" action="{% url 'reports:submit_feedback' report.tracking_id %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Satisfaction Rating</label>
+              {{ feedback_form.rating }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Comments (Optional)</label>
+              {{ feedback_form.feedback_text }}
+            </div>
+            <button type="submit" class="btn btn-gc-primary rounded-pill px-4">Submit Feedback</button>
+          </form>
+        </div>
+      {% endif %}
+
+      <!-- Public Activity Timeline -->
+      <div class="card gc-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-clock-history text-success me-2"></i>Public Activity Timeline</h2>
+        <div class="gc-timeline">
+          {% for item in timeline %}
+            <div class="gc-timeline-item">
+              <div class="gc-timeline-dot"></div>
+              <div class="fw-semibold">{{ item.title }}</div>
+              {% if item.body %}<div class="small text-muted">{{ item.body }}</div>{% endif %}
+              <div class="text-muted" style="font-size: 0.78rem;">{{ item.actor }} &bull; {{ item.timestamp|date:"M d, Y H:i" }}</div>
+            </div>
+          {% empty %}
+            <p class="small text-muted mb-0">Timeline events will appear as the report progresses.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Public Comments -->
+      <div class="card gc-card p-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-chat-left-text text-success me-2"></i>Community Discussion ({{ comments|length }})</h2>
+
+        {% for c in comments %}
+          <div class="p-3 rounded-3 border mb-3 {% if c.is_hidden %}opacity-50 bg-danger-subtle{% endif %}">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-semibold small">{{ c.author.get_display_name }}</span>
+              <div class="d-flex align-items-center gap-2">
+                <small class="text-muted">{{ c.created_at|timesince }} ago</small>
+                {% if user.is_authenticated and user.is_administrator %}
+                  <form method="post" action="{% url 'reports:moderate_comment' report.tracking_id c.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2" style="font-size: 0.75rem;">
+                      {% if c.is_hidden %}Restore{% else %}Hide{% endif %}
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+            <p class="mb-0 small" style="white-space: pre-line;">{{ c.body }}</p>
+            {% if c.is_hidden %}<small class="text-danger">[Hidden by administrator]</small>{% endif %}
+          </div>
+        {% empty %}
+          <p class="small text-muted">No comments yet. Start the conversation below.</p>
+        {% endfor %}
+
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'reports:add_comment' report.tracking_id %}" class="mt-3">
+            {% csrf_token %}
+            <div class="mb-2">{{ comment_form.body }}</div>
+            <button type="submit" class="btn btn-gc-primary btn-sm rounded-pill px-3">Post Comment</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline-success btn-sm rounded-pill">Log in to comment</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- AI Triage Summary -->
+      {% if report.ai_analysis %}
+        <div class="card gc-card gc-ai-box p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge text-bg-info"><i class="bi bi-cpu me-1"></i>AI Suggestion</span>
+            {% if report.ai_analysis.is_demo_mode %}
+              <span class="badge text-bg-warning">Demo AI Mode</span>
+            {% endif %}
+          </div>
+          <p class="small fw-semibold text-primary-emphasis mb-2">
+            AI suggestion — informational triage aid, subject to staff review.
+          </p>
+          <ul class="list-unstyled small mb-2">
+            <li><strong>Suggested Category:</strong> {{ report.ai_analysis.category|title }}</li>
+            <li><strong>Severity:</strong> {{ report.ai_analysis.severity|title }} ({{ report.ai_analysis.confidence }}% confidence)</li>
+            <li><strong>Suggested Dept:</strong> {{ report.ai_analysis.suggested_department }}</li>
+          </ul>
+          <p class="small text-muted mb-2">{{ report.ai_analysis.summary }}</p>
+          <div class="small bg-body p-2 rounded border">
+            <strong>Recommended Action:</strong> {{ report.ai_analysis.recommended_action }}
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Assignment & SLA Details -->
+      <div class="card gc-card p-4 mb-4">
+        <h2 class="h6 fw-bold mb-3">Routing &amp; Resolution Info</h2>
+        <dl class="row small mb-0">
+          <dt class="col-5 text-muted">Tracking ID</dt>
+          <dd class="col-7 font-monospace">{{ report.short_tracking_code }}</dd>
+          <dt class="col-5 text-muted">Department</dt>
+          <dd class="col-7">{{ report.assigned_department.name|default:"Pending Routing" }}</dd>
+          <dt class="col-5 text-muted">Priority Score</dt>
+          <dd class="col-7">{{ report.priority_score }} ({{ report.get_priority_display }})</dd>
+          {% if report.target_resolution_date %}
+            <dt class="col-5 text-muted">Target SLA</dt>
+            <dd class="col-7">{{ report.target_resolution_date|date:"M d, Y" }}</dd>
+          {% endif %}
+        </dl>
+      </div>
+
+      <!-- Location Map -->
+      <div class="card gc-card p-3 mb-4">
+        <h2 class="h6 fw-bold mb-2">Reported Location</h2>
+        <div id="detailMap" class="gc-map-box" style="height: 260px;"></div>
+        <div class="small text-muted mt-2">{{ report.address }} ({{ report.latitude }}, {{ report.longitude }})</div>
+      </div>
+
+      <!-- Similar Nearby Reports -->
+      {% if nearby_reports %}
+        <div class="card gc-card p-4">
+          <h2 class="h6 fw-bold mb-3">Similar Nearby Reports</h2>
+          <div class="d-flex flex-column gap-2">
+            {% for near in nearby_reports %}
+              <a href="{{ near.get_absolute_url }}" class="text-decoration-none p-2 rounded border d-block">
+                <div class="fw-semibold small text-body">{{ near.title }}</div>
+                <div class="text-muted" style="font-size: 0.75rem;">
+                  {{ near.category.name }} &bull; {{ near.get_status_display }}
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.GreenConnectMaps.renderReportMarkers("detailMap", [
+    {
+      code: "{{ report.short_tracking_code }}",
+      title: "{{ report.title|escapejs }}",
+      category: "{{ report.category.name|escapejs }}",
+      priority: "{{ report.get_priority_display|escapejs }}",
+      priority_key: "{{ report.priority }}",
+      address: "{{ report.address|escapejs }}",
+      lat: {{ report.latitude }},
+      lng: {{ report.longitude }},
+      url: "{{ report.get_absolute_url }}"
+    }
+  ], { zoom: 15 });
+</script>
+{% endblock %}

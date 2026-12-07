@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Analytics &amp; Moderation — GreenConnect Admin{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">System Analytics &amp; Comment Moderation</h1>
+      <p class="text-muted mb-0">AI performance breakdown, satisfaction score, and public comment governance.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'api:reports_export_csv' %}" class="btn btn-gc-primary btn-sm rounded-pill">
+        <i class="bi bi-download me-1"></i>Download CSV Export
+      </a>
+      <a href="{% url 'dashboard:admin' %}" class="btn btn-outline-success btn-sm rounded-pill">Admin Overview</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card gc-card p-3">
+        <div class="small text-muted">Total Reports</div>
+        <div class="fs-2 fw-bold text-success">{{ total_reports }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card gc-card p-3">
+        <div class="small text-muted">Avg Citizen Rating</div>
+        <div class="fs-2 fw-bold text-warning-emphasis">{% if avg_rating %}{{ avg_rating }}/5{% else %}—{% endif %}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card gc-card p-3">
+        <div class="small text-muted">Live Gemini / Demo AI</div>
+        <div class="fs-2 fw-bold text-primary">{{ ai_live_count }} / {{ ai_demo_count }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card gc-card p-3">
+        <div class="small text-muted">Admin Priority Overrides</div>
+        <div class="fs-2 fw-bold">{{ overridden_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card gc-card p-4 mb-4">
+    <h2 class="h6 fw-bold mb-3">Category &amp; Resolution Trend</h2>
+    <canvas id="analyticsCategoryChart" height="110"></canvas>
+  </div>
+
+  <div class="card gc-card p-4">
+    <h2 class="h5 fw-bold mb-3">Recent Public Comments (Moderation)</h2>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Report</th>
+            <th>Author</th>
+            <th>Comment</th>
+            <th>Visibility</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in recent_comments %}
+            <tr>
+              <td class="small"><a href="{{ c.report.get_absolute_url }}">{{ c.report.short_tracking_code }}</a></td>
+              <td class="small">{{ c.author.username }}</td>
+              <td class="small">{{ c.body|truncatechars:100 }}</td>
+              <td>
+                {% if c.is_hidden %}
+                  <span class="badge text-bg-danger">Hidden</span>
+                {% else %}
+                  <span class="badge text-bg-success">Visible</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="post" action="{% url 'reports:moderate_comment' c.report.tracking_id c.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                    {% if c.is_hidden %}Restore{% else %}Hide{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">No comments posted yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const analyticsData = {{ chart_payload_json|safe }};
+  new Chart(document.getElementById("analyticsCategoryChart"), {
+    type: "bar",
+    data: {
+      labels: analyticsData.category_labels,
+      datasets: [
+        { label: "Total Reports", data: analyticsData.category_counts, backgroundColor: "#15803d", borderRadius: 6 }
+      ]
+    },
+    options: { scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endblock %}

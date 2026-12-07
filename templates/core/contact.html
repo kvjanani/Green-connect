@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Contact — GreenConnect{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 780px;">
+  <h1 class="fw-bold mb-2">Contact GreenConnect</h1>
+  <p class="text-muted mb-4">Questions about municipal onboarding, accessibility, or an active civic partnership? Send us a message.</p>
+
+  <div class="card gc-card p-4">
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="contactName" class="form-label fw-semibold">Your Name</label>
+        <input id="contactName" name="name" type="text" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label for="contactEmail" class="form-label fw-semibold">Email Address</label>
+        <input id="contactEmail" name="email" type="email" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label for="contactSubject" class="form-label fw-semibold">Subject</label>
+        <input id="contactSubject" name="subject" type="text" class="form-control">
+      </div>
+      <div class="mb-3">
+        <label for="contactMessage" class="form-label fw-semibold">Message</label>
+        <textarea id="contactMessage" name="message" rows="4" class="form-control" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-gc-primary rounded-pill px-4">Send Message</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

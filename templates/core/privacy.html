@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Privacy &amp; AI Transparency — GreenConnect{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 860px;">
+  <h1 class="fw-bold mb-3">Privacy Policy &amp; Responsible AI Disclosure</h1>
+  <div class="card gc-card p-4 mb-4">
+    <h2 class="h5 fw-bold text-success">1. Data Collected &amp; Public Visibility</h2>
+    <p class="text-muted">
+      When submitting an environmental report, GreenConnect stores the issue title, description, category, photo evidence, street address, and map coordinates so municipal teams can locate and resolve hazards. Citizens can enable the <strong>Anonymous Public Display</strong> option to hide their name on public pages.
+    </p>
+    <h2 class="h5 fw-bold text-success mt-3">2. Internal Notes &amp; Access Control</h2>
+    <p class="text-muted">
+      Internal operational notes added by Authority Staff are strictly private and never visible to the public or reporting citizens. Staff accounts can access only reports assigned to them or their department.
+    </p>
+    <h2 class="h5 fw-bold text-success mt-3">3. Responsible AI Triage</h2>
+    <p class="text-muted mb-0">
+      When enabled via server-side Google Gemini integration (or Demo AI Mode in local testing), AI generates a structured triage suggestion (category, severity, priority, summary, and recommended action). AI outputs are always displayed as suggestions requiring human review, and administrators can override any AI recommendation. API credentials are never exposed to browsers.
+    </p>
+  </div>
+</div>
+{% endblock %}

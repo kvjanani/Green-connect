@@ -1,0 +1,32 @@
+{% load static %}
+<footer class="gc-footer py-5 mt-auto">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-md-5">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <img src="{% static 'img/logo.svg' %}" alt="GreenConnect" width="32" height="32">
+          <span class="fw-bold fs-5 text-white">GreenConnect</span>
+        </div>
+        <p class="small mb-1 opacity-75">
+          AI-Based Community Environmental Issue Detection and Smart Resolution Management System.
+        </p>
+        <p class="small mb-0 fw-semibold text-warning">See it. Report it. Solve it.</p>
+      </div>
+      <div class="col-md-7">
+        <div class="d-flex flex-wrap justify-content-md-end gap-4 small">
+          <a href="{% url 'reports:list' %}">Explore Issues</a>
+          <a href="{% url 'reports:create' %}">Report an Issue</a>
+          <a href="{% url 'core:about' %}">About</a>
+          <a href="{% url 'core:privacy' %}">Privacy</a>
+          <a href="{% url 'core:contact' %}">Contact</a>
+          <a href="https://github.com/greenconnect-civic/greenconnect" target="_blank" rel="noopener noreferrer">
+            <i class="bi bi-github me-1"></i>GitHub
+          </a>
+        </div>
+        <div class="text-md-end small opacity-75 mt-3">
+          &copy; {% now "Y" %} GreenConnect Civic Platform. Built for cleaner, greener neighborhoods.
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

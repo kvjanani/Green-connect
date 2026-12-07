@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Edit Report {{ report.short_tracking_code }} — GreenConnect{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Edit Report {{ report.short_tracking_code }}</h1>
+    <a href="{{ report.get_absolute_url }}" class="btn btn-outline-secondary btn-sm rounded-pill">Cancel</a>
+  </div>
+  <div class="card gc-card p-4">
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Title</label>
+        {{ form.title }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Category</label>
+        {{ form.category }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Address</label>
+        {{ form.address }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Description</label>
+        {{ form.description }}
+      </div>
+      <div class="form-check mb-4">
+        {{ form.anonymous_public }}
+        <label class="form-check-label">Hide my name on public pages</label>
+      </div>
+      <button type="submit" class="btn btn-gc-primary rounded-pill px-4">Save Updates</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

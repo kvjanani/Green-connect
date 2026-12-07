@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}GreenConnect — See it. Report it. Solve it.{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="gc-hero py-5">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7 gc-animate-in">
+        <span class="badge rounded-pill text-bg-success px-3 py-2 mb-3">
+          <i class="bi bi-stars me-1"></i>AI-Powered Civic Environmental Platform
+        </span>
+        <h1 class="display-4 fw-bold lh-sm mb-3">
+          See it. Report it. <span class="text-success">Solve it.</span>
+        </h1>
+        <p class="lead text-muted mb-4">
+          GreenConnect empowers residents to report overflowing waste, water leaks, blocked drains, damaged trees, and pollution in seconds—using responsible AI triage and smart municipal routing to accelerate real-world resolution.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'reports:create' %}" class="btn btn-gc-primary btn-lg rounded-pill px-4 shadow-sm">
+            <i class="bi bi-camera-fill me-2"></i>Report an Issue
+          </a>
+          <a href="{% url 'reports:list' %}" class="btn btn-outline-success btn-lg rounded-pill px-4">
+            <i class="bi bi-map me-2"></i>Explore Issues
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card gc-card p-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img src="{% static 'img/logo.svg' %}" alt="GreenConnect" width="48" height="48">
+            <div>
+              <h2 class="h5 fw-bold mb-0">Community Impact Snapshot</h2>
+              <small class="text-muted">Live municipal transparency</small>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-success-subtle">
+                <div class="fs-2 fw-bold text-success">{{ stats.total_reports }}</div>
+                <div class="small fw-medium">Community Reports</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-info-subtle">
+                <div class="fs-2 fw-bold text-primary">{{ stats.resolved_reports }}</div>
+                <div class="small fw-medium">Issues Resolved</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-warning-subtle">
+                <div class="fs-2 fw-bold text-warning-emphasis">{{ stats.active_departments }}</div>
+                <div class="small fw-medium">Active Departments</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-3 border">
+                <div class="fs-2 fw-bold">{{ stats.avg_rating }}/5</div>
+                <div class="small fw-medium">Citizen Rating</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Environmental Categories -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <h2 class="h3 fw-bold mb-1">Reportable Environmental Issues</h2>
+        <p class="text-muted mb-0">Select any category to explore active neighborhood reports or file a new alert.</p>
+      </div>
+      <a href="{% url 'reports:list' %}" class="btn btn-sm btn-outline-success rounded-pill">View All Issues</a>
+    </div>
+
+    <div class="row g-3">
+      {% for cat in categories %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <a href="{% url 'reports:list' %}?category={{ cat.slug }}" class="text-decoration-none">
+            <div class="card gc-card gc-card-hover p-3 h-100">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px; background-color: {{ cat.color_hex }}1a; color: {{ cat.color_hex }};">
+                  <i class="bi {{ cat.icon_class }} fs-5"></i>
+                </div>
+                <div>
+                  <div class="fw-semibold text-body">{{ cat.name }}</div>
+                  <small class="text-muted d-block">Explore &rarr;</small>
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How GreenConnect Works -->
+<section class="py-5 border-top border-bottom" style="background: var(--gc-surface);">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="h3 fw-bold">How GreenConnect Works</h2>
+      <p class="text-muted">From neighborhood photo to verified municipal resolution in four transparent steps.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="card gc-card p-4 h-100 text-center">
+          <div class="display-6 text-success mb-3"><i class="bi bi-camera"></i></div>
+          <h3 class="h6 fw-bold">1. Capture &amp; Pin</h3>
+          <p class="small text-muted mb-0">Take a photo, describe the hazard, and drop a pin on the interactive street map.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="card gc-card p-4 h-100 text-center">
+          <div class="display-6 text-primary mb-3"><i class="bi bi-cpu"></i></div>
+          <h3 class="h6 fw-bold">2. AI Triage Aid</h3>
+          <p class="small text-muted mb-0">AI analyzes photo &amp; text to suggest severity, priority, and recommended action for review.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="card gc-card p-4 h-100 text-center">
+          <div class="display-6 text-warning mb-3"><i class="bi bi-signpost-split"></i></div>
+          <h3 class="h6 fw-bold">3. Smart Routing</h3>
+          <p class="small text-muted mb-0">Configurable rules route urgent reports straight to Sanitation, Water Works, Drainage, or Forestry.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="card gc-card p-4 h-100 text-center">
+          <div class="display-6 text-success mb-3"><i class="bi bi-patch-check"></i></div>
+          <h3 class="h6 fw-bold">4. Verified Proof</h3>
+          <p class="small text-muted mb-0">Staff upload before-and-after photos while citizens track progress and rate the resolution.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Recent Public Reports -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <h2 class="h3 fw-bold mb-1">Recent Community Reports</h2>
+        <p class="text-muted mb-0">Follow real-time progress across your neighborhood.</p>
+      </div>
+      <a href="{% url 'reports:list' %}" class="btn btn-outline-success rounded-pill">Explore Map &amp; List</a>
+    </div>
+
+    <div class="row g-4">
+      {% for report in recent_reports %}
+        <div class="col-md-6 col-lg-4">
+          {% include "partials/report_card.html" with report=report %}
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="alert alert-info">No public reports have been submitted yet. Be the first to report an issue!</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5">
+  <div class="container">
+    <div class="card gc-card p-4 p-md-5 text-center border-success" style="background: linear-gradient(135deg, rgba(21,128,61,0.08), rgba(2,132,199,0.08));">
+      <h2 class="h3 fw-bold mb-2">Spot an Environmental Hazard Today?</h2>
+      <p class="text-muted mx-auto mb-4" style="max-width: 620px;">
+        Join neighbors and municipal crews keeping streets clean, drains flowing, and urban parks thriving.
+      </p>
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="{% url 'reports:create' %}" class="btn btn-gc-primary btn-lg rounded-pill px-4">Submit a Report</a>
+        {% if not user.is_authenticated %}
+          <a href="{% url 'accounts:register' %}" class="btn btn-outline-success btn-lg rounded-pill px-4">Create Citizen Account</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

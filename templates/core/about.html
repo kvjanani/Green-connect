@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}About — GreenConnect{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4 align-items-center mb-5">
+    <div class="col-lg-7">
+      <span class="badge text-bg-success rounded-pill mb-2">About GreenConnect</span>
+      <h1 class="fw-bold mb-3">Connecting Citizens &amp; Municipal Teams for Cleaner Neighborhoods</h1>
+      <p class="lead text-muted">
+        GreenConnect combines accessible civic reporting, interactive OpenStreetMap geospatial tracking, AI-assisted triage suggestions, and SLA-backed municipal workflows.
+      </p>
+      <p class="text-muted">
+        Every report receives a unique UUID tracking code, transparent status timeline, and smart routing to the responsible department—while preserving human oversight at every decision point.
+      </p>
+    </div>
+    <div class="col-lg-5">
+      <div class="card gc-card p-4">
+        <h2 class="h5 fw-bold mb-3">Participating Municipal Departments</h2>
+        <ul class="list-group list-group-flush">
+          {% for dept in departments %}
+            <li class="list-group-item bg-transparent px-0">
+              <div class="fw-semibold">{{ dept.name }}</div>
+              <small class="text-muted">{{ dept.description|default:"Environmental resolution unit" }} &bull; SLA: {{ dept.sla_hours }}h</small>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

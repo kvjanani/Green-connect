@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Notifications — GreenConnect{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 880px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Notification Center</h1>
+      <p class="text-muted mb-0">{{ unread_count }} unread notification{{ unread_count|pluralize }}</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'notifications:list' %}" class="btn btn-sm {% if filter_mode == 'all' %}btn-success{% else %}btn-outline-success{% endif %} rounded-pill">All</a>
+      <a href="{% url 'notifications:list' %}?filter=unread" class="btn btn-sm {% if filter_mode == 'unread' %}btn-success{% else %}btn-outline-success{% endif %} rounded-pill">Unread</a>
+      {% if unread_count > 0 %}
+        <form method="post" action="{% url 'notifications:mark_all_read' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill">Mark All Read</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card gc-card overflow-hidden">
+    <div class="list-group list-group-flush">
+      {% for n in notifications %}
+        <div class="list-group-item d-flex justify-content-between align-items-start gap-3 p-3 {% if not n.is_read %}bg-success-subtle{% endif %}">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              {% if not n.is_read %}
+                <span class="badge bg-success rounded-pill">New</span>
+              {% endif %}
+              <span class="fw-bold">{{ n.title }}</span>
+              <small class="text-muted">&bull; {{ n.created_at|timesince }} ago</small>
+            </div>
+            <p class="small text-muted mb-1">{{ n.message }}</p>
+            {% if n.link %}
+              <a href="{{ n.link }}" class="small fw-semibold text-decoration-none">Open related report &rarr;</a>
+            {% endif %}
+          </div>
+          {% if not n.is_read %}
+            <form method="post" action="{% url 'notifications:mark_read' n.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'notifications:list' %}">
+              <button type="submit" class="btn btn-sm btn-outline-success rounded-pill">Mark Read</button>
+            </form>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div class="p-4 text-center text-muted">No notifications to display.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

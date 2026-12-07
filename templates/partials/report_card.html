@@ -1,0 +1,46 @@
+<div class="card gc-card gc-card-hover h-100">
+  {% with primary_img=report.get_primary_image %}
+    {% if primary_img %}
+      <img src="{{ primary_img.image.url }}" class="gc-report-thumb" alt="{{ report.title }}">
+    {% else %}
+      <div class="gc-report-thumb-placeholder d-flex flex-column align-items-center justify-content-center text-success">
+        <i class="bi {{ report.category.icon_class }} fs-1 mb-1"></i>
+        <span class="small fw-semibold">{{ report.category.name }}</span>
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="card-body d-flex flex-column">
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+      <span class="badge rounded-pill text-bg-light border">
+        <i class="bi {{ report.category.icon_class }} me-1" style="color: {{ report.category.color_hex }};"></i>
+        {{ report.category.name }}
+      </span>
+      <span class="badge rounded-pill {{ report.get_priority_badge_class }}">
+        {{ report.get_priority_display }}
+      </span>
+    </div>
+
+    <h3 class="h6 fw-bold mb-2">
+      <a href="{{ report.get_absolute_url }}" class="text-decoration-none stretched-link">
+        {{ report.title }}
+      </a>
+    </h3>
+
+    <p class="small text-muted mb-3 flex-grow-1">
+      {{ report.description|truncatewords:18 }}
+    </p>
+
+    <div class="small text-muted mb-2">
+      <i class="bi bi-geo-alt-fill text-success me-1"></i>{{ report.address|truncatechars:42 }}
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+      <span class="badge {{ report.get_status_badge_class }}">{{ report.get_status_display }}</span>
+      <span class="text-muted">
+        <i class="bi bi-hand-thumbs-up-fill text-success me-1"></i>{{ report.support_count }}
+        &bull; {{ report.created_at|date:"M d, Y" }}
+      </span>
+    </div>
+  </div>
+</div>

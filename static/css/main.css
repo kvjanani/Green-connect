@@ -1,0 +1,296 @@
+/* GreenConnect Custom Design System */
+:root {
+  --gc-deep-green: #0f5132;
+  --gc-emerald: #15803d;
+  --gc-leaf: #22c55e;
+  --gc-sky: #0284c7;
+  --gc-amber: #f59e0b;
+  --gc-bg: #f8fcf9;
+  --gc-surface: #ffffff;
+  --gc-surface-soft: #eef8f1;
+  --gc-border: #d8eadf;
+  --gc-text: #16241c;
+  --gc-muted: #52635a;
+  --gc-shadow: 0 10px 30px rgba(15, 81, 50, 0.08);
+}
+
+[data-bs-theme="dark"] {
+  --gc-bg: #0b1410;
+  --gc-surface: #122019;
+  --gc-surface-soft: #172a21;
+  --gc-border: #234032;
+  --gc-text: #eaf5ee;
+  --gc-muted: #a4bdb0;
+  --gc-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+body {
+  background: linear-gradient(180deg, var(--gc-bg) 0%, var(--gc-surface-soft) 100%);
+  color: var(--gc-text);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Accessible focus outline */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--gc-amber);
+  outline-offset: 2px;
+}
+
+/* Navbar */
+.gc-navbar {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--gc-border);
+}
+
+[data-bs-theme="dark"] .gc-navbar {
+  background: rgba(18, 32, 25, 0.94);
+}
+
+.gc-brand-text {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--gc-deep-green);
+}
+
+[data-bs-theme="dark"] .gc-brand-text {
+  color: #6ee7b7;
+}
+
+/* Hero Section */
+.gc-hero {
+  background: radial-gradient(circle at top right, rgba(2, 132, 199, 0.14), transparent 45%),
+              linear-gradient(135deg, #f0fdf4 0%, #dcfce7 48%, #e0f2fe 100%);
+  border-bottom: 1px solid var(--gc-border);
+}
+
+[data-bs-theme="dark"] .gc-hero {
+  background: radial-gradient(circle at top right, rgba(2, 132, 199, 0.2), transparent 45%),
+              linear-gradient(135deg, #0d2117 0%, #113022 55%, #0e2433 100%);
+}
+
+/* Cards & Surfaces */
+.gc-card {
+  background-color: var(--gc-surface);
+  border: 1px solid var(--gc-border);
+  border-radius: 1rem;
+  box-shadow: var(--gc-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gc-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(15, 81, 50, 0.13);
+}
+
+.gc-stat-card {
+  border-left: 4px solid var(--gc-emerald);
+}
+
+/* Buttons */
+.btn-gc-primary {
+  background: linear-gradient(135deg, var(--gc-deep-green), var(--gc-emerald));
+  border: none;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-gc-primary:hover {
+  background: linear-gradient(135deg, #0c4128, #126b33);
+  color: #fff;
+}
+
+.btn-gc-sky {
+  background-color: var(--gc-sky);
+  border-color: var(--gc-sky);
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-gc-sky:hover {
+  background-color: #0369a1;
+  color: #fff;
+}
+
+/* Badges */
+.bg-indigo {
+  background-color: #4f46e5 !important;
+  color: #fff !important;
+}
+
+.bg-amber {
+  background-color: #fbbf24 !important;
+  color: #1f2937 !important;
+}
+
+.badge-priority-low {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.badge-priority-medium {
+  background-color: #e0f2fe;
+  color: #075985;
+}
+
+.badge-priority-high {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.badge-priority-urgent {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+[data-bs-theme="dark"] .badge-priority-low { background-color: #064e3b; color: #a7f3d0; }
+[data-bs-theme="dark"] .badge-priority-medium { background-color: #0c4a6e; color: #bae6fd; }
+[data-bs-theme="dark"] .badge-priority-high { background-color: #78350f; color: #fde68a; }
+[data-bs-theme="dark"] .badge-priority-urgent { background-color: #7f1d1d; color: #fecaca; }
+
+/* Issue Card Thumbnail */
+.gc-report-thumb {
+  height: 190px;
+  width: 100%;
+  object-fit: cover;
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
+}
+
+.gc-report-thumb-placeholder {
+  height: 190px;
+  background: linear-gradient(135deg, #dcfce7, #e0f2fe);
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
+}
+
+[data-bs-theme="dark"] .gc-report-thumb-placeholder {
+  background: linear-gradient(135deg, #163225, #122938);
+}
+
+/* Dropzone */
+.gc-dropzone {
+  border: 2px dashed var(--gc-emerald);
+  border-radius: 1rem;
+  background: var(--gc-surface-soft);
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.gc-dropzone.dragover {
+  background: #dcfce7;
+  border-color: var(--gc-sky);
+}
+
+[data-bs-theme="dark"] .gc-dropzone.dragover {
+  background: #1b3b2c;
+}
+
+.gc-preview-thumb {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 0.65rem;
+}
+
+/* Stepper */
+.gc-step-pill {
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--gc-border);
+  background: var(--gc-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.gc-step-pill.active {
+  background: var(--gc-deep-green);
+  border-color: var(--gc-deep-green);
+  color: #fff;
+}
+
+.gc-step-pill.completed {
+  background: #dcfce7;
+  border-color: var(--gc-emerald);
+  color: #065f46;
+}
+
+/* Timeline */
+.gc-timeline {
+  position: relative;
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--gc-border);
+}
+
+.gc-timeline-item {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+
+.gc-timeline-dot {
+  position: absolute;
+  left: -1.92rem;
+  top: 0.25rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--gc-emerald);
+  border: 2px solid var(--gc-surface);
+}
+
+/* Maps */
+.gc-map-box {
+  height: 360px;
+  border-radius: 0.85rem;
+  border: 1px solid var(--gc-border);
+  z-index: 1;
+}
+
+.gc-map-tall {
+  height: 520px;
+}
+
+/* AI Banner */
+.gc-ai-box {
+  border-left: 4px solid var(--gc-sky);
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(34, 197, 94, 0.08));
+}
+
+/* Footer */
+.gc-footer {
+  background: #0c291b;
+  color: #d1fae5;
+}
+
+.gc-footer a {
+  color: #a7f3d0;
+  text-decoration: none;
+}
+
+.gc-footer a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* Subtle fade-in animation */
+@keyframes gcFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.gc-animate-in {
+  animation: gcFadeUp 0.35s ease-out both;
+}

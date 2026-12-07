@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Citizen Dashboard — GreenConnect{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Welcome, {{ user.get_display_name }}</h1>
+      <p class="text-muted mb-0">Track your community reports, status updates, and resolution feedback.</p>
+    </div>
+    <a href="{% url 'reports:create' %}" class="btn btn-gc-primary rounded-pill px-4">
+      <i class="bi bi-plus-circle me-1"></i>Report an Issue
+    </a>
+  </div>
+
+  <!-- Summary Metrics -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card gc-card gc-stat-card p-4">
+        <div class="small text-muted">Total Reports Submitted</div>
+        <div class="display-6 fw-bold text-success">{{ total_reports }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card gc-card gc-stat-card p-4" style="border-left-color: var(--gc-sky);">
+        <div class="small text-muted">Active / In-Progress Reports</div>
+        <div class="display-6 fw-bold text-primary">{{ active_reports }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card gc-card gc-stat-card p-4" style="border-left-color: var(--gc-amber);">
+        <div class="small text-muted">Resolved &amp; Closed</div>
+        <div class="display-6 fw-bold text-warning-emphasis">{{ resolved_reports }}</div>
+      </div>
+    </div>
+  </div>
+
+  {% if feedback_requests %}
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <strong><i class="bi bi-star-fill me-1"></i>Resolution Feedback Requested:</strong>
+        You have {{ feedback_requests|length }} resolved report{{ feedback_requests|length|pluralize }} awaiting your satisfaction rating.
+      </div>
+      <a href="{{ feedback_requests.first.get_absolute_url }}" class="btn btn-sm btn-warning rounded-pill">Rate Resolution</a>
+    </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- My Reports List -->
+      <div class="card gc-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">My Recent Reports</h2>
+          <a href="{% url 'reports:my_reports' %}" class="small fw-semibold text-decoration-none">View all &rarr;</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in my_reports %}
+                <tr>
+                  <td class="font-monospace small">{{ r.short_tracking_code }}</td>
+                  <td><a href="{{ r.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ r.title }}</a></td>
+                  <td><span class="badge {{ r.get_status_badge_class }}">{{ r.get_status_display }}</span></td>
+                  <td><span class="badge {{ r.get_priority_badge_class }}">{{ r.get_priority_display }}</span></td>
+                  <td class="small text-muted">{{ r.updated_at|timesince }} ago</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="text-muted text-center py-3">No reports submitted yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Updates -->
+      <div class="card gc-card p-4">
+        <h2 class="h5 fw-bold mb-3">Recent Authority Updates</h2>
+        {% for u in recent_updates %}
+          <div class="border-bottom pb-2 mb-2">
+            <div class="d-flex justify-content-between small">
+              <a href="{{ u.report.get_absolute_url }}" class="fw-bold text-decoration-none">{{ u.report.short_tracking_code }}: {{ u.title }}</a>
+              <span class="text-muted">{{ u.created_at|timesince }} ago</span>
+            </div>
+            <p class="small text-muted mb-0">{{ u.message }}</p>
+          </div>
+        {% empty %}
+          <p class="small text-muted mb-0">No authority updates posted on your reports yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <!-- Latest Report Timeline -->
+      {% if latest_report %}
+        <div class="card gc-card p-4 mb-4">
+          <h2 class="h6 fw-bold mb-1">Latest Report Timeline</h2>
+          <p class="small text-muted mb-3">{{ latest_report.short_tracking_code }} &bull; {{ latest_report.title|truncatechars:40 }}</p>
+          <div class="gc-timeline">
+            {% for step in latest_timeline %}
+              <div class="gc-timeline-item">
+                <div class="gc-timeline-dot"></div>
+                <div class="small fw-semibold">{{ step.get_to_status_label }}</div>
+                <div class="text-muted" style="font-size: 0.75rem;">{{ step.created_at|date:"M d, H:i" }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Notification Centre -->
+      <div class="card gc-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Notification Centre</h2>
+          <a href="{% url 'notifications:list' %}" class="small text-decoration-none">Open all</a>
+        </div>
+        {% for n in notifications %}
+          <div class="border-bottom pb-2 mb-2 small {% if not n.is_read %}fw-semibold{% endif %}">
+            <div>{{ n.title }}</div>
+            <div class="text-muted" style="font-size: 0.75rem;">{{ n.created_at|timesince }} ago</div>
+          </div>
+        {% empty %}
+          <p class="small text-muted mb-0">No notifications yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

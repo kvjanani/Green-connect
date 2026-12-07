@@ -1,0 +1,40 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# Local Databases
+db.sqlite3
+*.sqlite3
+*.db
+
+# User Media Uploads & Collected Static Files
+media/
+staticfiles/
+
+# Logs & Test / Build Caches
+*.log
+logs/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Vercel Local Files
+.vercel/
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.zip

@@ -1,0 +1,133 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg gc-navbar sticky-top" aria-label="Primary navigation">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+      <img src="{% static 'img/logo.svg' %}" alt="" width="36" height="36">
+      <div>
+        <span class="gc-brand-text fs-5 d-block lh-1">GreenConnect</span>
+        <small class="text-muted d-none d-sm-block" style="font-size: 0.7rem;">See it. Report it. Solve it.</small>
+      </div>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#gcNavbar" aria-controls="gcNavbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="gcNavbar">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+        <li class="nav-item">
+          <a class="nav-link fw-medium" href="{% url 'reports:list' %}">
+            <i class="bi bi-compass me-1"></i>Explore Issues
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link fw-medium" href="{% url 'reports:create' %}">
+            <i class="bi bi-plus-circle me-1"></i>Report Issue
+          </a>
+        </li>
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link fw-medium" href="{% url 'dashboard:citizen' %}">
+              <i class="bi bi-speedometer2 me-1"></i>Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-medium" href="{% url 'reports:my_reports' %}">
+              <i class="bi bi-journal-check me-1"></i>My Reports
+            </a>
+          </li>
+          {% if user.is_authority_staff or user.is_administrator %}
+            <li class="nav-item">
+              <a class="nav-link fw-semibold text-success" href="{% url 'dashboard:staff' %}">
+                <i class="bi bi-shield-check me-1"></i>Staff Portal
+              </a>
+            </li>
+          {% endif %}
+          {% if user.is_administrator %}
+            <li class="nav-item">
+              <a class="nav-link fw-semibold text-primary" href="{% url 'dashboard:admin' %}">
+                <i class="bi bi-gear-wide-connected me-1"></i>Admin
+              </a>
+            </li>
+          {% endif %}
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'core:about' %}">About</a>
+          </li>
+        {% endif %}
+      </ul>
+
+      <div class="d-flex align-items-center gap-2">
+        <button id="themeToggleBtn" type="button" class="btn btn-outline-secondary btn-sm rounded-pill" aria-label="Toggle dark mode">
+          <i id="themeToggleIcon" class="bi bi-moon-stars-fill"></i>
+        </button>
+
+        {% if user.is_authenticated %}
+          <!-- Notification Bell Dropdown -->
+          <div class="dropdown">
+            <button class="btn btn-outline-success btn-sm rounded-pill position-relative" type="button" id="notifDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+              <i class="bi bi-bell-fill"></i>
+              {% if UNREAD_NOTIFICATION_COUNT > 0 %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                  {{ UNREAD_NOTIFICATION_COUNT }}
+                </span>
+              {% endif %}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end shadow p-2" style="width: 320px;" aria-labelledby="notifDropdownBtn">
+              <div class="d-flex justify-content-between align-items-center px-2 py-1 border-bottom mb-1">
+                <span class="fw-bold small">Notifications</span>
+                {% if UNREAD_NOTIFICATION_COUNT > 0 %}
+                  <form method="post" action="{% url 'notifications:mark_all_read' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">Mark all read</button>
+                  </form>
+                {% endif %}
+              </div>
+              {% for n in RECENT_NOTIFICATIONS %}
+                <form method="post" action="{% url 'notifications:mark_read' n.pk %}" class="border-bottom">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item text-wrap py-2 {% if not n.is_read %}fw-semibold bg-success-subtle{% endif %}">
+                    <div class="small">{{ n.title }}</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">{{ n.created_at|timesince }} ago</div>
+                  </button>
+                </form>
+              {% empty %}
+                <div class="px-3 py-2 small text-muted">No notifications yet.</div>
+              {% endfor %}
+              <div class="text-center pt-2">
+                <a href="{% url 'notifications:list' %}" class="small fw-semibold text-decoration-none">View all notifications</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Account Menu -->
+          <div class="dropdown">
+            <button class="btn btn-gc-primary btn-sm rounded-pill dropdown-toggle px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-circle me-1"></i>{{ user.get_display_name }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li><span class="dropdown-item-text small text-muted">{{ user.get_role_label }}</span></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>Profile &amp; Settings</a></li>
+              <li><a class="dropdown-item" href="{% url 'notifications:list' %}"><i class="bi bi-bell me-2"></i>Notifications</a></li>
+              <li><a class="dropdown-item" href="{% url 'reports:my_reports' %}"><i class="bi bi-list-task me-2"></i>My Reports</a></li>
+              {% if user.is_administrator %}
+                <li><a class="dropdown-item" href="{% url 'dashboard:admin_analytics' %}"><i class="bi bi-graph-up me-2"></i>Analytics &amp; Export</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Log out</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-success btn-sm rounded-pill px-3">Log in</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-gc-primary btn-sm rounded-pill px-3">Sign up</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40" role="img" aria-label="GreenConnect Logo">
+  <defs>
+    <linearGradient id="gcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f5132"/>
+      <stop offset="55%" stop-color="#16a34a"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- Community circle -->
+  <circle cx="32" cy="32" r="29" fill="none" stroke="url(#gcGrad)" stroke-width="4" stroke-dasharray="145 20" stroke-linecap="round"/>
+  <circle cx="14" cy="18" r="3.2" fill="#f59e0b"/>
+  <circle cx="51" cy="20" r="3.2" fill="#0284c7"/>
+  <!-- Map pin silhouette -->
+  <path d="M32 12c-9.94 0-18 8.06-18 18 0 11.4 15.1 23.2 16.95 24.58a1.75 1.75 0 0 0 2.1 0C34.9 53.2 50 41.4 50 30c0-9.94-8.06-18-18-18z" fill="url(#gcGrad)"/>
+  <!-- Leaf inside map pin -->
+  <path d="M40.5 22.5c-7.5.5-13.5 5.2-14.5 12.7 3.8.2 7.5-1.1 10.2-3.9 2.7-2.7 4-5.7 4.3-8.8z" fill="#ecfdf5"/>
+  <path d="M25.8 36.2c2.5-3.2 6.1-6.2 10.6-8.4" stroke="#15803d" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+</svg>
